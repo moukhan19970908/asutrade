@@ -20,6 +20,8 @@ use App\MoonShine\Resources\OrderItemResource;
 use App\MoonShine\Resources\PersonalDiscountResource;
 use App\MoonShine\Resources\CarMarkResource;
 use App\MoonShine\Resources\CarModelResource;
+use App\MoonShine\Resources\CityResource;
+use App\MoonShine\Resources\ManagerResource;
 use MoonShine\Laravel\Models\MoonshineUser;
 use MoonShine\Laravel\MoonShineAuth;
 use MoonShine\MenuManager\MenuItem;
@@ -48,6 +50,8 @@ class MoonShineServiceProvider extends ServiceProvider
                 PersonalDiscountResource::class,
                 CarMarkResource::class,
                 CarModelResource::class,
+                CityResource::class,
+                ManagerResource::class,
             ])
             ->pages([
                 ...$config->getPages(),
@@ -70,6 +74,8 @@ class MoonShineServiceProvider extends ServiceProvider
             MenuItem::make('Справочники', [
                 MenuItem::make('Марки', CarMarkResource::class),
                 MenuItem::make('Модели', CarModelResource::class),
+                MenuItem::make('Города', CityResource::class),
+                MenuItem::make('Менеджеры', ManagerResource::class),
             ]),
             MenuItem::make('Заказы', [
                 MenuItem::make('Заказы', new OrderResource()),

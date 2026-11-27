@@ -52,6 +52,10 @@ class OneCController extends Controller
      *
      * Необязательный firebase_token — токен устройства из FCM для push.
      *
+     * Необязательные city_id и manager_id — город клиента и менеджер,
+     * который помог зарегистрироваться (справочники /api/getCities и
+     * /api/getManagers). Хранятся только у нас, в 1С не передаются.
+     *
      * Машины здесь не заводятся: для этого есть POST /api/createCar.
      */
     public function createUser(Request $request): JsonResponse
@@ -60,6 +64,8 @@ class OneCController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'phone' => ['required', 'string', 'max:20'],
             'firebase_token' => ['nullable', 'string', 'max:512'],
+            'city_id' => ['nullable', 'integer', 'exists:cities,id'],
+            'manager_id' => ['nullable', 'integer', 'exists:managers,id'],
         ]);
 
         $phone = preg_replace('/\D+/', '', $data['phone']) ?? '';
@@ -73,13 +79,16 @@ class OneCController extends Controller
         // Подтверждение одноразовое: повторно создать клиента тем же кодом нельзя.
         $this->otp->consume($phone);
 
-        // Клиент на номер один: повторный вызов обновляет имя и токен,
-        // а не заводит нового. Токен перезаписывается, только если он пришёл,
-        // иначе запрос без токена обнулял бы push у уже зарегистрированного клиента.
+        // Клиент на номер один: повторный вызов обновляет имя, токен, город
+        // и менеджера, а не заводит нового. Необязательные поля перезаписываются,
+        // только если пришли, иначе запрос без них (например, из старой версии
+        // приложения) обнулял бы уже сохранённые значения.
         $attributes = ['name' => $data['name']];
 
-        if (filled($data['firebase_token'] ?? null)) {
-            $attributes['firebase_token'] = $data['firebase_token'];
+        foreach (['firebase_token', 'city_id', 'manager_id'] as $field) {
+            if (filled($data[$field] ?? null)) {
+                $attributes[$field] = $data[$field];
+            }
         }
 
         OnecUser::updateOrCreate(['phone' => $phone], $attributes);

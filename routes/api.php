@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\CarReferenceController;
 use App\Http\Controllers\Api\OneCController;
 use App\Http\Controllers\Api\OtpController;
+use App\Http\Controllers\Api\RegistrationReferenceController;
 use App\Http\Controllers\Api\WhatsAppController;
 use Illuminate\Support\Facades\Route;
 
@@ -55,4 +56,14 @@ Route::controller(OtpController::class)->group(function () {
 Route::controller(CarReferenceController::class)->group(function () {
     Route::get('/getMarks', 'getMarks')->name('api.getMarks');
     Route::get('/getModels', 'getModels')->name('api.getModels');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Справочник городов и менеджеров (для регистрации клиента)
+|--------------------------------------------------------------------------
+*/
+Route::controller(RegistrationReferenceController::class)->group(function () {
+    Route::get('/getCities', 'getCities')->name('api.getCities');
+    Route::get('/getManagers', 'getManagers')->name('api.getManagers');
 });
