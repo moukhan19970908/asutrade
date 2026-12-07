@@ -5,6 +5,7 @@ namespace App\Services\OneC;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -22,6 +23,8 @@ class OneCClient
         protected string $password,
         protected int $timeout = 20,
         protected bool $verify = true,
+        protected int $historyCacheTtl = 0,
+        protected int $levelsCacheTtl = 0,
     ) {
         $this->baseUrl = rtrim($baseUrl, '/');
     }
@@ -39,22 +42,89 @@ class OneCClient
         ), 'POST /api/createUser');
     }
 
-    public function getLevels(): OneCResponse
+    /**
+     * Ключ кэша уровней. Сбросить вручную: php artisan cache:forget onec:levels
+     */
+    public const LEVELS_CACHE_KEY = 'onec:levels';
+
+    /**
+     * Уровни программы лояльности. Успешный ответ 1С кэшируется на levelsCacheTtl секунд.
+     *
+     * @param  bool  $fresh  true — не брать из кэша, сходить в 1С и обновить кэш
+     */
+    public function getLevels(bool $fresh = false): OneCResponse
     {
-        return $this->get('/api/getLevels');
+        return $this->cached(
+            self::LEVELS_CACHE_KEY,
+            $this->levelsCacheTtl,
+            $fresh,
+            fn () => $this->get('/api/getLevels'),
+        );
     }
 
     /**
+     * История покупок клиента. Успешный ответ 1С кэшируется на historyCacheTtl секунд.
+     *
      * @param  array{clientId?: string|null, phone?: string|null}  $params
+     * @param  bool  $fresh  true — не брать из кэша, сходить в 1С и обновить кэш
      */
-    public function getHistory(array $params): OneCResponse
+    public function getHistory(array $params, bool $fresh = false): OneCResponse
     {
         $query = array_filter([
             'clientId' => $params['clientId'] ?? null,
             'phone' => isset($params['phone']) ? $this->normalizePhone($params['phone']) : null,
         ], fn ($v) => $v !== null && $v !== '');
 
-        return $this->get('/api/getHistory', $query);
+        return $this->cached(
+            $this->historyCacheKey($query),
+            $this->historyCacheTtl,
+            $fresh,
+            fn () => $this->get('/api/getHistory', $query),
+        );
+    }
+
+    /**
+     * Отдаёт ответ 1С из кэша или запрашивает его и кладёт в кэш на $ttl секунд.
+     * Кэшируются только успешные ответы: ошибки и «не найдено» — нет.
+     * $ttl <= 0 — кэш выключен.
+     *
+     * @param  callable(): OneCResponse  $fetch
+     */
+    protected function cached(string $key, int $ttl, bool $fresh, callable $fetch): OneCResponse
+    {
+        if ($ttl <= 0) {
+            return $fetch();
+        }
+
+        if (! $fresh && is_array($cached = Cache::get($key))) {
+            return new OneCResponse($cached['status'], $cached['data']);
+        }
+
+        $response = $fetch();
+
+        if ($response->successful()) {
+            Cache::put($key, ['status' => $response->status, 'data' => $response->data], $ttl);
+        }
+
+        return $response;
+    }
+
+    /**
+     * Сбросить кэш истории по номеру телефона (например, при удалении аккаунта).
+     */
+    public function forgetHistory(string $phone): void
+    {
+        Cache::forget($this->historyCacheKey(['phone' => $this->normalizePhone($phone)]));
+    }
+
+    /**
+     * В ключе хэш, а не сам телефон: номер не светится в таблице кэша.
+     */
+    protected function historyCacheKey(array $query): string
+    {
+        ksort($query);
+
+        return 'onec:history:'.sha1(json_encode($query));
     }
 
     public function findClientByQr(string $code): OneCResponse

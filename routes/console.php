@@ -1,16 +1,8 @@
-http://192.168.12.45/media/2302096/U6llUOgl13jn6XVz0PcSqvksMq8eqHOj66QE3cCP.jpg
-http://192.168.12.45/media/2302113/ndlgDmzsF7rUymiTN6hCuYyzMul8CqA6hLs6itb4.jpg
-http://192.168.12.45/media/2302114/JJT8o2QyUzVG2o11UEcdVFGY4NyxgsSjoBz4Acg8.jpg
-http://192.168.12.45/media/2302115/mDux2Ml3x8LRQCgB2X9jSTUCXirHJ13qKTF9vmYo.jpg
-http://192.168.12.45/media/2302116/5LucOuSUD9JSIlS1hYT15J5Rt6iaKn7xdyKeAfMs.jpg
-http://192.168.12.45/media/2302117/x4N039RBI6onj5cZftJH8wpuGbvK21tqxPFaIvLj.jpg
-http://192.168.12.45/media/2302118/ME51BlrWe1ugrDJeySZD5cH1jzOdhveBsX7z81t7.jpg
-http://192.168.12.45/media/2302119/hZ7Y9Q62myJF1LXDB2pn9PmXoMHznwvJ5YYOiuzg.jpg
-http://192.168.12.45/media/2302120/IfFDp8FMgOWHizxRCD2jiSE1c6moVjFpz5qep5Xj.jpg
-http://192.168.12.45/media/2302121/T0J04ns1J24fWc3jEV5ptpDZmjvoCsqSuT5vPj4v.jpg
-http://192.168.12.45/media/2302122/O20K6C1NK9vriLfrY165bKe0OjzQ5KMw83JTKvRj.jpg
-http://192.168.12.45/media/2302123/tGJIGbzRoJeZ4lfCFgHddjE0byz60p1hrajauPu5.jpg
-http://192.168.12.45/media/2302124/7a6eCsFNjD5ND3R1Lajdfl8AiNn49XxRqy4FmH9N.jpg
-http://192.168.12.45/media/2302125/trbB3DFC3sfkzz7lvg6TCfREmy6xHB9vPTSzpOGv.jpg
-http://192.168.12.45/media/2302126/z1V4syCdDLB91H70zkbPSudln5is8JbARuwVwObq.jpg
-http://192.168.12.45/media/2302129/9ljdFe4OosUuebir2xuIpUDir5io3OqB4ieMikxo.jpg
+<?php
+
+use Illuminate\Foundation\Inspiring;
+use Illuminate\Support\Facades\Artisan;
+
+Artisan::command('inspire', function () {
+    $this->comment(Inspiring::quote());
+})->purpose('Display an inspiring quote');

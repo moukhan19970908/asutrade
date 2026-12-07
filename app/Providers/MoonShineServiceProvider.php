@@ -22,6 +22,7 @@ use App\MoonShine\Resources\CarMarkResource;
 use App\MoonShine\Resources\CarModelResource;
 use App\MoonShine\Resources\CityResource;
 use App\MoonShine\Resources\ManagerResource;
+use App\MoonShine\Resources\BestSellerResource;
 use MoonShine\Laravel\Models\MoonshineUser;
 use MoonShine\Laravel\MoonShineAuth;
 use MoonShine\MenuManager\MenuItem;
@@ -52,6 +53,7 @@ class MoonShineServiceProvider extends ServiceProvider
                 CarModelResource::class,
                 CityResource::class,
                 ManagerResource::class,
+                BestSellerResource::class,
             ])
             ->pages([
                 ...$config->getPages(),
@@ -67,6 +69,7 @@ class MoonShineServiceProvider extends ServiceProvider
                 MenuItem::make('Товары', ProductResource::class),
                 MenuItem::make('Бренд', BrandResource::class),
                 MenuItem::make('Персональные скидки', new PersonalDiscountResource()),
+                MenuItem::make('Хиты продаж', BestSellerResource::class),
             ]),
             MenuItem::make('Пользователи', [
                 MenuItem::make('Пользователи', new UserResource()),

@@ -34,6 +34,11 @@ return [
         'password' => env('ONEC_PASSWORD'),
         'timeout' => (int) env('ONEC_TIMEOUT', 20),
         'verify_ssl' => filter_var(env('ONEC_VERIFY_SSL', true), FILTER_VALIDATE_BOOL),
+        // Сколько секунд хранить в кэше историю покупок из 1С (0 — не кэшировать).
+        'history_cache_ttl' => (int) env('ONEC_HISTORY_CACHE_TTL', 600),
+        // Сколько секунд хранить в кэше уровни из 1С (по умолчанию 30 дней, 0 — не кэшировать).
+        // Сбросить раньше: GET /api/getLevels?refresh=1 или php artisan cache:forget onec:levels
+        'levels_cache_ttl' => (int) env('ONEC_LEVELS_CACHE_TTL', 2592000),
     ],
 
     'green_api' => [

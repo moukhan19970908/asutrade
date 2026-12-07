@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\BestSellerController;
 use App\Http\Controllers\Api\CarReferenceController;
 use App\Http\Controllers\Api\OneCController;
 use App\Http\Controllers\Api\OtpController;
@@ -67,3 +68,10 @@ Route::controller(RegistrationReferenceController::class)->group(function () {
     Route::get('/getCities', 'getCities')->name('api.getCities');
     Route::get('/getManagers', 'getManagers')->name('api.getManagers');
 });
+
+/*
+|--------------------------------------------------------------------------
+| Хиты продаж (заполняются в админке MoonShine)
+|--------------------------------------------------------------------------
+*/
+Route::get('/getBestSellers', [BestSellerController::class, 'getBestSellers'])->name('api.getBestSellers');

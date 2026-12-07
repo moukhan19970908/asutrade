@@ -148,6 +148,8 @@ class OneCController extends Controller
             ];
         });
 
+        $this->onec->forgetHistory($phone);
+
         Log::info('Аккаунт удалён по запросу клиента', ['phone' => $phone] + $deleted);
 
         return response()->json([
@@ -159,23 +161,36 @@ class OneCController extends Controller
 
     /**
      * GET /api/getLevels
+     * GET /api/getLevels?refresh=1
+     *
+     * Ответ 1С кэшируется (ONEC_LEVELS_CACHE_TTL, по умолчанию 30 дней).
+     * refresh=1 — взять свежие уровни из 1С и обновить кэш (после изменений в 1С).
      */
-    public function getLevels(): JsonResponse
+    public function getLevels(Request $request): JsonResponse
     {
-        return $this->onec->getLevels()->toJsonResponse();
+        $request->validate([
+            'refresh' => ['sometimes', 'boolean'],
+        ]);
+
+        return $this->onec->getLevels($request->boolean('refresh'))->toJsonResponse();
     }
 
     /**
      * GET /api/getHistory?phone=... | ?clientId=...
+     * GET /api/getHistory?phone=...&refresh=1
+     *
+     * Ответ 1С кэшируется (ONEC_HISTORY_CACHE_TTL, по умолчанию 10 минут).
+     * refresh=1 — пропустить кэш и взять свежие данные из 1С (pull-to-refresh).
      */
     public function getHistory(Request $request): JsonResponse
     {
         $data = $request->validate([
             'clientId' => ['required_without:phone', 'nullable', 'string', 'max:64'],
             'phone' => ['required_without:clientId', 'nullable', 'string', 'max:20'],
+            'refresh' => ['sometimes', 'boolean'],
         ]);
 
-        return $this->onec->getHistory($data)->toJsonResponse();
+        return $this->onec->getHistory($data, $request->boolean('refresh'))->toJsonResponse();
     }
 
     /**

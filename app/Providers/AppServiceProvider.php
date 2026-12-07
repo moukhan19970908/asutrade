@@ -22,6 +22,8 @@ class AppServiceProvider extends ServiceProvider
                 password: (string) $config['password'],
                 timeout: $config['timeout'],
                 verify: $config['verify_ssl'],
+                historyCacheTtl: $config['history_cache_ttl'] ?? 0,
+                levelsCacheTtl: $config['levels_cache_ttl'] ?? 0,
             );
         });
 
