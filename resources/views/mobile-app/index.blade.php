@@ -18,12 +18,9 @@
         <h1 class="text-2xl md:text-3xl font-bold text-gray-900 mb-2">Приложение ASU Auto</h1>
         <p class="text-gray-600 mb-8">
             Каталог запчастей, история замен масла и программа лояльности в телефоне.
-            @if($apk['version'])
-                Текущая версия для Android — {{ $apk['version'] }}.
-            @endif
         </p>
 
-        {{-- ================= ANDROID ================= --}}
+        {{-- ================= ANDROID (только при ?noredirect=1) ================= --}}
         @if($platform === 'android')
             <div class="bg-white rounded-lg shadow-md p-6 mb-6">
                 <div class="flex items-center gap-3 mb-4">
@@ -31,7 +28,7 @@
                     <h2 class="text-xl font-semibold text-gray-900">Установка на Android</h2>
                 </div>
 
-                @include('mobile-app.partials.android-steps', ['apk' => $apk])
+                @include('mobile-app.partials.android-steps')
             </div>
 
             <p class="text-sm text-gray-500">
@@ -57,8 +54,8 @@
                     <div class="flex-1">
                         <div class="font-semibold text-gray-900 mb-1">Вы открыли сайт с компьютера</div>
                         <p class="text-gray-600 text-sm">
-                            Приложение устанавливается на телефон. Отсканируйте код камерой телефона,
-                            чтобы открыть эту страницу на нём, — или воспользуйтесь инструкцией ниже.
+                            Приложение устанавливается на телефон. Отсканируйте код камерой телефона —
+                            откроется ASU Auto в Google Play или App Store. Или воспользуйтесь инструкцией ниже.
                         </p>
                     </div>
                     <div class="mt-4 md:mt-0 text-center">
@@ -76,7 +73,7 @@
                         <i class="fab fa-android text-3xl text-green-600"></i>
                         <h2 class="text-xl font-semibold text-gray-900">Android</h2>
                     </div>
-                    @include('mobile-app.partials.android-steps', ['apk' => $apk])
+                    @include('mobile-app.partials.android-steps')
                 </div>
 
                 <div class="bg-white rounded-lg shadow-md p-6">

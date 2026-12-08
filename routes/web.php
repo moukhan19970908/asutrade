@@ -67,8 +67,8 @@ Route::get('/akcii', [PromotionController::class, 'index'])->name('promotions.in
 Route::get('/magaziny', [StoreController::class, 'index'])->name('stores.index');
 Route::get('/magaziny/{city}', [StoreController::class, 'show'])->name('stores.show');
 
-// Мобильное приложение: инструкция по платформе и отдача APK
-// с правильным Content-Type.
+// Мобильное приложение: инструкция по платформе.
+// Старая ссылка на APK ведёт в Google Play — чтобы не сломать разосланные ссылки и QR-коды.
 Route::get('/prilozhenie', [MobileAppController::class, 'index'])->name('mobile-app.index');
 Route::get('/download/asuauto.apk', [MobileAppController::class, 'download'])->name('mobile-app.download');
 Route::redirect('/app', '/prilozhenie', 301);

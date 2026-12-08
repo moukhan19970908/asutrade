@@ -13,9 +13,7 @@
         'url' => route('mobile-app.index'),
         'applicationCategory' => 'ShoppingApplication',
         'operatingSystem' => 'Android '.config('mobile_app.android_min').'+, iOS '.config('mobile_app.ios_min').'+',
-        'softwareVersion' => $apk['version'] ?? null,
-        'installUrl' => config('mobile_app.ios_url'),
-        'downloadUrl' => route('mobile-app.download'),
+        'installUrl' => [config('mobile_app.android_url'), config('mobile_app.ios_url')],
         'publisher' => ['@id' => rtrim(url('/'), '/').'/#organization'],
         'offers' => [
             '@type' => 'Offer',
