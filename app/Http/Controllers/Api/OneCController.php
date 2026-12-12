@@ -8,6 +8,7 @@ use App\Models\CarModel;
 use App\Models\OilChange;
 use App\Models\OnecUser;
 use App\Models\OtpCode;
+use App\Models\SmsMessage;
 use App\Services\OneC\OneCClient;
 use App\Services\Otp\OtpService;
 use Illuminate\Http\JsonResponse;
@@ -43,7 +44,7 @@ class OneCController extends Controller
     /**
      * POST /api/createUser
      *
-     * Номер должен быть заранее подтверждён кодом из WhatsApp
+     * Номер должен быть заранее подтверждён кодом из SMS
      * (POST /api/sendOtp → POST /api/verifyOtp), иначе 403.
      *
      * Сохраняет клиента в локальной таблице onec_users и уходит в 1С —
@@ -100,10 +101,11 @@ class OneCController extends Controller
      * POST /api/deleteAccount
      *
      * Удаляет аккаунт клиента и все его данные в этой БД: самого клиента,
-     * его машины, привязанные к машинам замены масла и коды подтверждения.
+     * его машины, привязанные к машинам замены масла, коды подтверждения
+     * и отправленные ему SMS.
      * Операция необратима.
      *
-     * Номер должен быть подтверждён кодом из WhatsApp
+     * Номер должен быть подтверждён кодом из SMS
      * (POST /api/sendOtp → POST /api/verifyOtp), иначе 403: без этого
      * удалить чужой аккаунт мог бы любой, кто знает номер телефона.
      *
@@ -145,6 +147,7 @@ class OneCController extends Controller
                 'oilChanges' => $oilChanges,
                 'account' => OnecUser::whereIn('id', $userIds)->delete(),
                 'otpCodes' => OtpCode::where('phone', $phone)->delete(),
+                'smsMessages' => SmsMessage::where('phone', $phone)->delete(),
             ];
         });
 

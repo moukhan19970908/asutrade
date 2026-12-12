@@ -5,7 +5,6 @@ use App\Http\Controllers\Api\CarReferenceController;
 use App\Http\Controllers\Api\OneCController;
 use App\Http\Controllers\Api\OtpController;
 use App\Http\Controllers\Api\RegistrationReferenceController;
-use App\Http\Controllers\Api\WhatsAppController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/ping', fn () => response()->json(['pong' => true]));
@@ -31,17 +30,7 @@ Route::controller(OneCController::class)->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| WhatsApp (Green API)
-|--------------------------------------------------------------------------
-*/
-Route::controller(WhatsAppController::class)->group(function () {
-    Route::post('/sendWhatsapp', 'sendWhatsapp')->name('api.sendWhatsapp');
-    Route::get('/checkWhatsapp', 'checkWhatsapp')->name('api.checkWhatsapp');
-});
-
-/*
-|--------------------------------------------------------------------------
-| Подтверждение номера кодом из WhatsApp
+| Подтверждение номера кодом из SMS
 |--------------------------------------------------------------------------
 */
 Route::controller(OtpController::class)->group(function () {

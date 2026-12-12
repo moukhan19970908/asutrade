@@ -3,21 +3,22 @@
 namespace App\Services\Otp;
 
 use App\Models\OtpCode;
-use App\Services\GreenApi\GreenApiClient;
+use App\Models\SmsMessage;
+use App\Services\Mobizon\MobizonClient;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Одноразовые коды подтверждения номера, доставляемые в WhatsApp.
+ * Одноразовые коды подтверждения номера, доставляемые по SMS (Mobizon).
  *
  * Каждый метод возвращает ['status' => int, 'data' => array] — готовый
  * код состояния и тело ответа в том же формате, что и остальные методы API.
  */
 class OtpService
 {
-    public function __construct(protected GreenApiClient $greenApi) {}
+    public function __construct(protected MobizonClient $mobizon) {}
 
     /**
-     * Выдаёт новый код и отправляет его в WhatsApp.
+     * Выдаёт новый код и отправляет его по SMS.
      *
      * @return array{status: int, data: array}
      */
@@ -44,8 +45,8 @@ class OtpService
 
         $ttl = (int) config('services.otp.ttl');
 
-        // Номер для проверки приложения: код фиксированный, в WhatsApp ничего
-        // не уходит — у проверяющего нет доступа к этому номеру.
+        // Номер для проверки приложения: код фиксированный, SMS не отправляется —
+        // у проверяющего нет доступа к этому номеру.
         if ($this->isTestNumber($phone)) {
             OtpCode::create([
                 'phone' => $phone,
@@ -68,18 +69,18 @@ class OtpService
             ':minutes' => (string) max(1, (int) round($ttl / 60)),
         ]);
 
-        $response = $this->greenApi->sendMessage($phone, $message);
+        $response = $this->mobizon->sendSms($phone, $message, SmsMessage::PURPOSE_OTP);
 
         if (! $response->successful()) {
             Log::warning('OTP: код не отправлен', [
                 'phone' => $phone,
                 'status' => $response->status,
-                'body' => $response->data,
+                'error' => $response->error(),
             ]);
 
             return ['status' => $response->status, 'data' => [
-                'error' => 'Не удалось отправить код в WhatsApp',
-                'detail' => $response->data['message'] ?? $response->data['error'] ?? null,
+                'error' => 'Не удалось отправить SMS с кодом',
+                'detail' => $response->error(),
             ]];
         }
 

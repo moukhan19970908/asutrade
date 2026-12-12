@@ -41,12 +41,15 @@ return [
         'levels_cache_ttl' => (int) env('ONEC_LEVELS_CACHE_TTL', 2592000),
     ],
 
-    'green_api' => [
-        'api_url' => env('GREENAPI_API_URL', 'https://api.green-api.com'),
-        'id_instance' => (string) env('GREENAPI_ID_INSTANCE', ''),
-        'api_token' => (string) env('GREENAPI_API_TOKEN', ''),
-        'timeout' => (int) env('GREENAPI_TIMEOUT', 20),
-        'verify_ssl' => filter_var(env('GREENAPI_VERIFY_SSL', true), FILTER_VALIDATE_BOOL),
+    'mobizon' => [
+        // Ключ API из личного кабинета Mobizon.
+        'api_key' => (string) env('MOBIZON_API_KEY', ''),
+        // Домен API зависит от сайта, на котором заведён аккаунт: api.mobizon.kz, api.mobizon.uz и т. д.
+        'api_server' => (string) env('MOBIZON_API_SERVER', 'api.mobizon.kz'),
+        // Подпись отправителя (альфаимя), одобренная в Mobizon. Пусто — общая подпись сервиса.
+        'alphaname' => (string) env('MOBIZON_ALPHANAME', ''),
+        'timeout' => (int) env('MOBIZON_TIMEOUT', 20),
+        'verify_ssl' => filter_var(env('MOBIZON_VERIFY_SSL', true), FILTER_VALIDATE_BOOL),
     ],
 
     'otp' => [
@@ -57,20 +60,21 @@ return [
         'max_attempts' => (int) env('OTP_MAX_ATTEMPTS', 5),
         // Сколько секунд номер считается подтверждённым после ввода кода.
         'verification_ttl' => (int) env('OTP_VERIFICATION_TTL', 1800),
-        // :code — сам код, :minutes — срок его действия.
+        // :code — сам код, :minutes — срок его действия. Кириллическое SMS
+        // длиннее 70 символов уходит двумя частями и стоит вдвое дороже.
         'message' => env(
             'OTP_MESSAGE',
-            'Ваш код подтверждения ASU Auto: :code. Действителен :minutes мин. Никому не сообщайте его.',
+            'Ваш код ASU Auto: :code. Действителен :minutes мин. Никому не сообщайте его.',
         ),
         // Требовать подтверждённый номер в POST /api/createUser.
         'required_on_register' => filter_var(env('OTP_REQUIRED_ON_REGISTER', true), FILTER_VALIDATE_BOOL),
         // Требовать подтверждённый номер в POST /api/deleteAccount.
         'required_on_delete' => filter_var(env('OTP_REQUIRED_ON_DELETE', true), FILTER_VALIDATE_BOOL),
-        // Номера для проверки приложения (App Store / Google Play): код в WhatsApp
-        // не уходит, а всегда равен test_code. Несколько номеров — через запятую.
+        // Номера для проверки приложения (App Store / Google Play): SMS не
+        // отправляется, а код всегда равен test_code. Несколько номеров — через запятую.
         'test_numbers' => array_values(array_filter(array_map(
             static fn ($number) => preg_replace('/\D+/', '', (string) $number),
-            explode(',', (string) env('OTP_TEST_NUMBERS', '77058056564')),
+            explode(',', (string) env('OTP_TEST_NUMBERS', '77058056565')),
         ))),
         'test_code' => (string) env('OTP_TEST_CODE', '1234'),
     ],

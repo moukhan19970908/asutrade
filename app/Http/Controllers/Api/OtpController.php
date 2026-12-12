@@ -9,7 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Подтверждение номера телефона одноразовым кодом из WhatsApp.
+ * Подтверждение номера телефона одноразовым кодом из SMS.
  */
 class OtpController extends Controller
 {
@@ -18,7 +18,7 @@ class OtpController extends Controller
     /**
      * POST /api/sendOtp
      *
-     * Тело: phone. Отправляет код в WhatsApp.
+     * Тело: phone. Отправляет код по SMS.
      * Ответ: {"status":"sent","phone":"...","expiresIn":300,"idMessage":"..."}
      */
     public function sendOtp(Request $request): JsonResponse

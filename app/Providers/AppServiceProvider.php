@@ -2,7 +2,7 @@
 
 namespace App\Providers;
 
-use App\Services\GreenApi\GreenApiClient;
+use App\Services\Mobizon\MobizonClient;
 use App\Services\OneC\OneCClient;
 use Illuminate\Support\ServiceProvider;
 
@@ -27,13 +27,13 @@ class AppServiceProvider extends ServiceProvider
             );
         });
 
-        $this->app->singleton(GreenApiClient::class, function ($app) {
-            $config = $app['config']->get('services.green_api');
+        $this->app->singleton(MobizonClient::class, function ($app) {
+            $config = $app['config']->get('services.mobizon');
 
-            return new GreenApiClient(
-                apiUrl: $config['api_url'],
-                idInstance: (string) $config['id_instance'],
-                apiToken: (string) $config['api_token'],
+            return new MobizonClient(
+                apiKey: (string) $config['api_key'],
+                apiServer: (string) $config['api_server'],
+                alphaname: (string) $config['alphaname'],
                 timeout: $config['timeout'],
                 verify: $config['verify_ssl'],
             );

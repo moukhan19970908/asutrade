@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Одноразовый код подтверждения, отправленный клиенту в WhatsApp.
+ * Одноразовый код подтверждения, отправленный клиенту по SMS.
  */
 class OtpCode extends Model
 {

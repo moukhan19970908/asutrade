@@ -11,6 +11,7 @@
         "laravel/framework": "^12.0",
         "laravel/tinker": "^2.10.1",
         "maatwebsite/excel": "^3.1",
+        "mobizon/mobizon-php": "^2.0",
         "moonshine/moonshine": "^3.14",
         "moonshine/permissions": "^2.0"
     },
